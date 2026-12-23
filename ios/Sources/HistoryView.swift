@@ -134,7 +134,7 @@ struct WeekView: View {
     var body: some View {
         let mon = st.clock.add(st.clock.monday(day), off * 7)
         NavigationStack {
-            ScrollView { Receipt(lines: Paper.week(st, mon)).padding(24) }.background(C.back.ignoresSafeArea()).navigationTitle("Týdenní účtenka").navigationBarTitleDisplayMode(.inline)
+            ScrollView { Receipt(lines: Paper.week(st, mon)).padding(24) }.background(C.back.ignoresSafeArea()).navigationTitle("Týden").navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) { Button("Zavřít") { close() } }
                     ToolbarItemGroup(placement: .primaryAction) {

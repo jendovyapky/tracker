@@ -137,6 +137,8 @@ import UserNotifications
     }
     func setPrefs(_ f: (inout Prefs) -> Void) {
         var p = db.prefs; f(&p); guard p != db.prefs else { return }
+        // dny bez vlastního cíle a plánu (třeba z webu) si zapamatují ten dosavadní
+        db.freeze(before: today)
         p.updatedAt = newID(); db.prefs = p
         if var d = db.days[today] { d.snap = Snap(at: newID(), goal: p.goal, plan: p.supps); db.days[today] = d; dirty.insert(today) }
         commit()
@@ -191,6 +193,8 @@ import UserNotifications
     func connect(_ key: String?) async -> Bool {
         let k = key ?? String((0..<24).map { _ in "abcdefghijkmnpqrstuvwxyz23456789".randomElement()! })
         ud.set(false, forKey: "synced"); cloudKey = k; Keychain.set("cloud", k)
+        // připojení k existujícímu cloudu: jeho suplementy, nápoje a cíl mají přednost před tím, co je v telefonu
+        if key != nil { db.freeze(before: today); db.prefs.updatedAt = 0 }
         await syncNow(full: true)
         if sync != .ok { cloudKey = ""; Keychain.set("cloud", nil); return false }
         return true

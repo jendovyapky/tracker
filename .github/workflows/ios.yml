@@ -76,6 +76,8 @@ jobs:
             [ -f "$D/Documents/shot-$s" ] || echo "::warning::$s nenaběhl"
             sleep 5; echo "$(date +%T) $s"
             xcrun simctl io $UDID screenshot shots/$s.png >/dev/null 2>&1 || echo "::warning::screenshot $s selhal"
+            xcrun simctl spawn $UDID launchctl list | grep -q "UIKitApplication:$BID" || echo "::warning::$s: appka neběží"
+            if [ $s = places ]; then sleep 15; xcrun simctl io $UDID screenshot shots/places2.png >/dev/null 2>&1; fi
           done
           cp ~/Library/Logs/DiagnosticReports/Trackerrr* shots/ 2>/dev/null && echo "::warning::appka v simulátoru spadla" || true
           ls -la shots

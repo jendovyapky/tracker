@@ -53,6 +53,11 @@ let round = try! JSONSerialization.jsonObject(with: JSONSerialization.data(withJ
 check(DB(round) == w, "uložit a načíst dá totéž")
 check(w.json(only: []).keys.filter { DB.isDay($0) }.isEmpty, "částečné odeslání neposílá historii")
 
+var fz = w; fz.prefs.supps = multi.id == "m" ? [multi] : []; fz.freeze(before: D); fz.prefs.goal = 9000; fz.prefs.supps = []
+check(fz.goal("2026-12-20") == 2400 && fz.plan("2026-12-20") == [multi], "den z webu si nechá starý cíl a plán")
+var ph = DB(); ph.prefs.updatedAt = 99; ph.prefs.goal = 1000; ph.prefs.updatedAt = 0
+check(DB.merge(ph, DB(web)).prefs.goal == 2400, "po připojení klíčem vyhrají nastavení z cloudu")
+
 // tempo a kofein
 var p = DB()
 check(p.pace(at(D, "07:00"), clock: clock) == 0 && p.pace(at(D, "21:00"), clock: clock) == 2100 && p.pace(at(D, "14:00"), clock: clock) == 1050, "tempo od vstávání do 2 h před spaním")

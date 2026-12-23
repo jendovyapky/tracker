@@ -254,6 +254,10 @@ struct DB: Equatable {
         return m.values.sorted { id($0) < id($1) }
     }
 
+    mutating func freeze(before today: String) {
+        for (k, d) in days where k < today && d.snap == nil { days[k]!.snap = Snap(at: 1, goal: prefs.goal, plan: prefs.supps) }
+    }
+
     // MARK: čtení
     func day(_ k: String) -> Day { days[k] ?? Day() }
     func goal(_ k: String) -> Int { days[k]?.snap?.goal ?? prefs.goal }

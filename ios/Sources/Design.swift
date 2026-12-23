@@ -74,9 +74,11 @@ struct DrinkIcon: View {
 extension View {
     /// obsah pod dolní lištou se ztmaví do ztracena
     func bottomFade() -> some View {
-        overlay(alignment: .bottom) {
+        overlay {
+            VStack(spacing: 0) { Color.clear
             LinearGradient(stops: [.init(color: C.bg.opacity(0), location: 0), .init(color: C.bg.opacity(0.75), location: 0.45), .init(color: C.bg, location: 1)], startPoint: .top, endPoint: .bottom)
-                .frame(height: 150).ignoresSafeArea().allowsHitTesting(false)
+                .frame(height: 160) }
+            .ignoresSafeArea().allowsHitTesting(false)
         }
     }
 }
