@@ -31,7 +31,7 @@ final class WaterSim {
         }
     }
     func stopMotion() { motion.stopDeviceMotionUpdates(); angle = 0 }
-    func fakeTilt(_ a: Double) { angle = a }
+    func fakeTilt(_ a: Double) { angle = a; slope = tan(a) }
 
     // MARK: reakce
     func splash(_ power: Double, at fx: Double = 0.5) {
@@ -143,7 +143,7 @@ struct Tank: View {
     let look: WaterSim.Look
     @Environment(\.scenePhase) private var phase
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1 / 60, paused: phase == .background)) { t in
+        TimelineView(.animation(minimumInterval: Shot.name == nil ? 1 / 60 : 0.5, paused: phase == .background)) { t in
             Canvas(rendersAsynchronously: false) { ctx, size in
                 _ = t.date
                 WaterSim.shared.draw(&ctx, size, look)

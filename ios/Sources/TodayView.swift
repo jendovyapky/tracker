@@ -60,6 +60,7 @@ struct TodayView: View {
                 Button(u.label) { st.runUndo() }.font(F.ui(15, 500)).foregroundStyle(.white).padding(.horizontal, 18).frame(height: 44).glass(22).buttonStyle(Press()).padding(.top, 10).transition(.opacity)
             }
         }
+        .shadow(color: C.bg.opacity(d.ml >= goal * 4 / 5 ? 0.45 : 0), radius: 7)
         .padding(.horizontal, 24).allowsHitTesting(pour == 0).animation(.easeOut(duration: 0.2), value: st.undo)
     }
 
@@ -156,7 +157,7 @@ struct Blister: View {
                         Pill(a: c.0, b: c.1).frame(width: 44, height: 20).opacity(skipped ? 0.25 : 1).transition(.asymmetric(insertion: .opacity, removal: .offset(y: 30).combined(with: .scale(scale: 0.5)).combined(with: .opacity)))
                     }
                 }.frame(width: 56, height: 32)
-                Text(s.supp.name).font(F.ui(13, 600)).strikethrough(skipped).lineLimit(1).minimumScaleFactor(0.75).padding(.horizontal, 3).frame(height: 17)
+                Text(s.supp.name).font(F.ui(13, 600)).strikethrough(skipped).lineLimit(1).minimumScaleFactor(0.65).padding(.horizontal, 2).frame(height: 17)
                 Text(skipped ? "vynecháno" : time).font(F.mono(12.5, due ? 500 : 400)).lineLimit(1).minimumScaleFactor(0.7).frame(height: 16).foregroundStyle(due ? Color(hex: 0xB80F20) : Color(hex: 0x42566F))
             }
             .foregroundStyle(C.ink.opacity(taken || skipped ? 0.6 : 1)).frame(maxWidth: .infinity, maxHeight: .infinity).contentShape(Rectangle())
