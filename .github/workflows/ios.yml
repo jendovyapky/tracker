@@ -9,7 +9,7 @@ permissions:
   contents: read
 jobs:
   ipa:
-    runs-on: macos-15
+    runs-on: macos-15-intel # arm64 stroje mívají frontu přes 15 min a běh spadne
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -46,7 +46,7 @@ jobs:
 
   # souběžně s IPA; pád screenshotů IPA nezdrží
   shots:
-    runs-on: macos-15
+    runs-on: macos-15-intel # arm64 stroje mívají frontu přes 15 min a běh spadne
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
