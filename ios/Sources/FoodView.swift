@@ -164,7 +164,7 @@ struct PlacesView: View {
     @State private var q = ""
     var body: some View {
         NavigationStack {
-            List {
+            List { Group {
                 if q.isEmpty {
                     Section("Kam se vracet") {
                         let l = st.db.places().sorted { ($0.avg ?? 0, $0.n) > ($1.avg ?? 0, $1.n) }
@@ -183,7 +183,7 @@ struct PlacesView: View {
                         HStack { VStack(alignment: .leading) { Text(m.title).font(F.ui(17, 500)); Text("\(m.place), \(Paper.date(k, "d. M. yyyy"))").font(F.ui(14)).foregroundStyle(C.mute) }; Spacer(); Text(m.stars > 0 ? "\(m.stars)" : "–").font(F.dot(28)) }
                     }
                 }
-            }
+            }.listRowBackground(Color.white.opacity(0.06)) }
             .scrollContentBackground(.hidden).background(C.panel).searchable(text: $q, placement: .navigationBarDrawer(displayMode: .always), prompt: "Hledat jídlo nebo podnik").navigationTitle("Podniky").navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Zavřít") { close() } } }
         }.presentationBackground(C.panel)

@@ -77,7 +77,8 @@ jobs:
             sleep 5; echo "$(date +%T) $s"
             xcrun simctl io $UDID screenshot shots/$s.png >/dev/null 2>&1 || echo "::warning::screenshot $s selhal"
             xcrun simctl spawn $UDID launchctl list | grep -q "UIKitApplication:$BID" || echo "::warning::$s: appka neběží"
-            if [ $s = places ]; then sleep 15; xcrun simctl io $UDID screenshot shots/places2.png >/dev/null 2>&1; fi
+            # pomalý simulátor: černý snímek (malý soubor) = ještě se nevykreslilo, zkusit znovu
+            for i in 1 2 3 4; do [ $(stat -f%z shots/$s.png) -gt 200000 ] && break; echo "$s černý, znovu"; sleep 10; xcrun simctl io $UDID screenshot shots/$s.png >/dev/null 2>&1; done
           done
           cp ~/Library/Logs/DiagnosticReports/Trackerrr* shots/ 2>/dev/null && echo "::warning::appka v simulátoru spadla" || true
           ls -la shots
