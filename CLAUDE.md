@@ -31,3 +31,11 @@
 ## Pravidla
 - Nikdy nesahat na nic, co souvisí se studiem (studiodepo.cz, DEPO). Platby, hesla a API klíče zadává Honza sám.
 - Nic se nesmí překrývat – testovat šířky 320 / 375 / 430 px. Zablokované přibližování stránky.
+
+## iOS appka (větev `ios`, složka `ios/`) – od 12/2026
+- Nativně SwiftUI bez webu, iOS 17+, bundle `eu.jendovyapky.trackerrr`. Web (2.8) se nemění. Vzhled „Hladina“ je zatím návrh → logika je oddělená od obrazovek.
+- `Core.swift` = data, slučování, den, dávky, tempo, kofein, plán připomínek (jen Foundation, testy `ios/Tests/main.swift`). `Store.swift` = uložení, cloud, fotky. `Water.swift` = voda, náklon, oči. `Receipt.swift` = účtenky.
+- Den začíná v `prefs.dayStart` (4:00). Dávka je vázaná na místo v plánu (`doses[{id,s,slot,skip}]`), do `vitamins` se zapisuje i pro web. `snap` = cíl a plán toho dne, ať změna nastavení nepřepíše historii.
+  Pozor: cloud vrací jen `water/waterLogs/food/vitamins`, takže `doses` a `snap` jsou jen v telefonu a v exportu.
+- Vrácený smazaný záznam dostane **nové id** (staré má v cloudu náhrobek). Odesílají se jen změněné dny.
+- Sestavení: push do `ios` → GitHub Actions (`.github/workflows/ios.yml`) → artefakt `Trackerrr-ipa` + `Trackerrr-shots` (simulátor, spuštění s `-shot <obrazovka>`). Do telefonu přes AltServer „Sideload .ipa“. Verze v `ios/project.yml`.

@@ -68,7 +68,8 @@ struct Intro: View {
         let foods = [("Domácí", "Vejce se slaninou", 5), ("Bageterie Boulevard", "Kuřecí bageta", 4), ("Takumi", "Ramen tonkotsu", 5), ("Sushi Time", "Losos nigiri", 5), ("Domácí", "Svíčková", 4), ("McDonald's", "Big Mac", 3)]
         for i in 1...40 {
             let k = c.add(today, -i); var d = Day()
-            for (j, ml) in [[900, 500, 700], [250, 900, 950], [900, 250, 350], [900, 900, 500]][i % 4].enumerated() { d.water.append(Drop(id: nid(), amount: ml, type: ml == 500 ? "Monster" : ml == 900 ? "Stanley" : "Voda", time: ["08:20", "12:40", "18:10"][j], caf: ml == 500 ? 160 : 0)) }
+            let mls: [[Int]] = [[900, 500, 700], [250, 900, 950], [900, 250, 350], [900, 900, 500]]
+            for j in 0..<3 { let ml = mls[i % 4][j]; let kind = ml == 500 ? "Monster" : (ml == 900 ? "Stanley" : "Voda"); d.water.append(Drop(id: nid(), amount: ml, type: kind, time: ["08:20", "12:40", "18:10"][j], caf: ml == 500 ? 160 : 0)) }
             let f = foods[i % 6]; d.food = [Meal(id: nid(), category: "Oběd", place: f.0, detail: f.1, emoji: Emoji.guess(f.1) ?? "", stars: f.2, time: "12:30")]
             for s in db.prefs.supps { for x in s.times.indices where (i * 3 + x) % 7 != 4 { d.doses.append(Dose(id: nid(), supp: s.id, slot: x, skip: false)) } }
             d.snap = Snap(at: 1, goal: 2100, plan: db.prefs.supps); db.days[k] = d

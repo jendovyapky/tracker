@@ -37,7 +37,8 @@ struct TodayView: View {
         DragGesture(minimumDistance: 10).onChanged { v in
             let ml = Int(-v.translation.height / (floor - top) * CGFloat(goal)), snap = max(0, min(1500, ml / 50 * 50))
             if snap != pour { pour = snap; Haptic.tick() }
-            WaterSim.shared.look((v.location.x - s.width / 2) / 16, (v.location.y - floor) / 60)
+            let ex = Double(v.location.x - s.width / 2), ey = Double(v.location.y - floor)
+            WaterSim.shared.look(ex / 16, ey / 60)
         }.onEnded { _ in if pour >= 50 { st.addWater(pour, "Voda") }; pour = 0 }
     }
 
