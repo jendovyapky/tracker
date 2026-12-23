@@ -269,9 +269,11 @@ enum Photos {
             let k = max(CGFloat(W) / img.size.width, CGFloat(H) / img.size.height), w = img.size.width * k, h = img.size.height * k
             img.draw(in: CGRect(x: (CGFloat(W) - w) / 2, y: (CGFloat(H) - h) / 2, width: w, height: h))
         }
-        var px = [UInt8](repeating: 0, count: W * H)
-        guard let cg = crop.cgImage, let c = CGContext(data: &px, width: W, height: H, bitsPerComponent: 8, bytesPerRow: W, space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue) else { return nil }
+        // paměť drží sám CGContext (ukazatel na pole Swiftu platí jen během volání → černá fotka)
+        guard let cg = crop.cgImage, let c = CGContext(data: nil, width: W, height: H, bitsPerComponent: 8, bytesPerRow: W, space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue), let mem = c.data else { return nil }
         c.draw(cg, in: CGRect(x: 0, y: 0, width: W, height: H))
+        let buf = mem.bindMemory(to: UInt8.self, capacity: W * H)
+        var px = [UInt8](UnsafeBufferPointer(start: buf, count: W * H))
         // roztáhnout kontrast, pak Floyd–Steinberg
         let sorted = px.sorted(), lo = Float(sorted[W * H / 50]), hi = Float(sorted[W * H * 49 / 50])
         var g = px.map { min(255, max(0, (Float($0) - lo) / max(1, hi - lo) * 235 + 18)) }
@@ -280,7 +282,8 @@ enum Photos {
             if x + 1 < W { g[i + 1] += e * 7 / 16 }
             if y + 1 < H { if x > 0 { g[i + W - 1] += e * 3 / 16 }; g[i + W] += e * 5 / 16; if x + 1 < W { g[i + W + 1] += e / 16 } }
         } }
-        guard let o = CGContext(data: &px, width: W, height: H, bitsPerComponent: 8, bytesPerRow: W, space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue)?.makeImage() else { return nil }
+        for i in px.indices { buf[i] = px[i] }
+        guard let o = c.makeImage() else { return nil }
         return UIImage(cgImage: o)
     }
 }

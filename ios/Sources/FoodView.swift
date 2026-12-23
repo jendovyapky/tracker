@@ -24,18 +24,22 @@ struct FoodView: View {
                 }.padding(.horizontal, 24).padding(.bottom, 12)
                 printer
                 FoodForm(f: $f, day: st.today).padding(.horizontal, 20).padding(.top, 20)
-                Button(f.stars == 0 ? "Jak chutnalo?" : f.ready ? "Vytisknout" : "Co to bylo?") { printIt() }.buttonStyle(Big(color: C.linen, text: C.ink)).disabled(!f.ready).padding(20)
             }.padding(.top, 6).padding(.bottom, 20)
         }
-        .scrollDismissesKeyboard(.interactively).foregroundStyle(C.linen).background(C.back.ignoresSafeArea())
+        .scrollDismissesKeyboard(.interactively).foregroundStyle(C.linen).bottomFade().background(C.back.ignoresSafeArea())
+        // jakmile je vyplněno dost, tlačítko je vždycky po ruce
+        .safeAreaInset(edge: .bottom) {
+            if f.ready { Button("Vytisknout") { printIt() }.buttonStyle(Big(color: C.linen, text: C.ink)).padding(.horizontal, 20).padding(.bottom, 10).transition(.offset(y: 90).combined(with: .opacity)) }
+        }
+        .animation(.spring(duration: 0.35, bounce: 0.15), value: f.ready)
         .sheet(isPresented: $places) { PlacesView() }
         .sheet(item: $share) { ShareSheet(items: $0.items) }
-        .onAppear { if Shot.name == "places" { places = true }; if Shot.name == "food" { f.place = "Takumi"; f.detail = "Ramen tonkotsu"; f.stars = 5 } }
+        .task { if Shot.name == "places" { try? await Task.sleep(for: .seconds(1)); places = true }; if Shot.name == "food" { f.place = "Takumi"; f.detail = "Ramen tonkotsu"; f.stars = 5 } }
     }
 
     private var lines: [Line] {
         var o = [Line("logo", .logo), Line("d", .pair(Paper.date(st.today, "d. M. yyyy"), st.nowTime, false)), Line("r", .rule)]
-        o += Paper.meals(st, st.today)
+        o += Paper.meals(st, st.today, short: true)
         if !(f.place + f.detail).isEmpty || f.stars > 0 || f.photo != nil {
             if let p = f.photo, let t = Photos.thermal(p) { o.append(Line("np", .image(t))) }
             o.append(Line("n", .pair(f.detail.isEmpty ? (f.place.isEmpty ? "…" : f.place) : f.detail, f.stars > 0 ? "\(f.stars)/5" : "?/5", true)))

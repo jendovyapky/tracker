@@ -39,7 +39,7 @@ struct Receipt: View {
             HStack(alignment: .firstTextBaseline, spacing: 10) { Text(a).lineLimit(2); Spacer(minLength: 4); Text(b).layoutPriority(1) }.font(F.mono(bold ? 16.5 : 15, bold ? 500 : 400))
         case .sub(let a, let b):
             HStack(alignment: .firstTextBaseline, spacing: 10) { Text(a).lineLimit(1); Spacer(minLength: 4); Text(b) }.font(F.mono(14)).foregroundStyle(Color(hex: 0x66625A))
-        case .image(let i): Image(uiImage: i).resizable().interpolation(.none).scaledToFit().frame(maxWidth: .infinity).padding(.vertical, 4)
+        case .image(let i): Image(uiImage: i).renderingMode(.original).resizable().interpolation(.none).scaledToFit().frame(maxWidth: .infinity).padding(.vertical, 4)
         case .title(let s): Text(s).font(F.mono(17, 500)).frame(maxWidth: .infinity, alignment: .center)
         case .gap: Color.clear.frame(height: 4)
         }
@@ -52,9 +52,10 @@ enum Paper {
     static func date(_ k: String, _ f: String) -> String { let d = DateFormatter(); d.locale = cs; d.dateFormat = f; return d.string(from: DayClock(start: 0).noon(k)) }
     static func rate(_ s: Int) -> String { s > 0 ? "\(s)/5" : "bez známky" }
 
-    @MainActor static func meals(_ st: Store, _ k: String, tap: ((Meal) -> Void)? = nil) -> [Line] {
+    @MainActor static func meals(_ st: Store, _ k: String, short: Bool = false, tap: ((Meal) -> Void)? = nil) -> [Line] {
         st.db.day(k).food.sorted { st.clock.order($0.time) < st.clock.order($1.time) }.flatMap { m -> [Line] in
             var o: [Line] = []
+            if short { return [Line("m\(m.id)", .pair(m.title, rate(m.stars), false))] }
             let t = tap.map { f in { f(m) } }
             if let i = Photos.thermal(m.id) { o.append(Line("i\(m.id)", .image(i), tap: t)) }
             o.append(Line("m\(m.id)", .pair(m.title, rate(m.stars), true), tap: t))

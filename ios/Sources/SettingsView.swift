@@ -14,7 +14,7 @@ struct SettingsView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            Form { Group {
                 Section("Pití") {
                     Stepper(value: Binding(get: { st.db.prefs.goal }, set: { v in st.setPrefs { $0.goal = v } }), in: 500...6000, step: 100) { row("Denní cíl", "\(st.db.prefs.goal) ml") }
                     ForEach(st.db.prefs.drinks) { d in NavigationLink { DrinkEdit(d: d, isNew: false) } label: { HStack { DrinkIcon(name: d.icon).foregroundStyle(C.sky).frame(width: 28); row(d.name, d.caf > 0 ? "\(d.ml) ml, \(d.caf) mg kofeinu" : "\(d.ml) ml") } } }
@@ -41,7 +41,7 @@ struct SettingsView: View {
                 Section { } footer: {
                     VStack(spacing: 2) { Image("Logo").resizable().scaledToFit().frame(height: 60).foregroundStyle(C.linen); Text("verze \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")") }.frame(maxWidth: .infinity)
                 }
-            }
+            }.listRowBackground(C.panel) }
             .font(F.ui(17)).scrollContentBackground(.hidden).background(C.back.ignoresSafeArea()).tint(C.sky)
             .navigationTitle("Nastavení").navigationBarTitleDisplayMode(.inline).toolbar { ToolbarItem(placement: .confirmationAction) { Button("Hotovo") { close() } } }
         }
@@ -96,12 +96,12 @@ struct DrinkEdit: View {
     @State var d: DrinkDef
     let isNew: Bool
     var body: some View {
-        Form {
+        Form { Group {
             TextField("Název", text: $d.name)
-            Stepper("\(d.ml) ml", value: $d.ml, in: 20...3000, step: d.ml < 200 ? 10 : 50)
+            Stepper(String(d.ml) + " ml", value: $d.ml, in: 20...3000, step: d.ml < 200 ? 10 : 50)
             Section { Stepper(d.caf == 0 ? "Bez kofeinu" : "\(d.caf) mg kofeinu", value: $d.caf, in: 0...500, step: 10) } footer: { Text("Najdeš na obalu. Monster má 32 mg na 100 ml, espresso kolem 80 mg.") }
             Section("Ikonka") { HStack { ForEach(DrinkIcon.all, id: \.self) { i in Button { d.icon = i } label: { DrinkIcon(name: i).font(.system(size: 20)).frame(maxWidth: .infinity).frame(height: 48).background(d.icon == i ? C.blue : .clear, in: RoundedRectangle(cornerRadius: 12)) }.buttonStyle(.plain).accessibilityLabel(i) } } }
-        }
+        }.listRowBackground(C.panel) }
         .scrollContentBackground(.hidden).background(C.back.ignoresSafeArea()).navigationTitle(isNew ? "Nový nápoj" : d.name)
         .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Uložit") { d.name = d.name.trimmingCharacters(in: .whitespaces); st.setPrefs { p in if let i = p.drinks.firstIndex(where: { $0.id == d.id }) { p.drinks[i] = d } else { p.drinks.append(d) } }; close() }.disabled(d.name.trimmingCharacters(in: .whitespaces).isEmpty) } }
     }
@@ -113,7 +113,7 @@ struct SuppEdit: View {
     @State var s: Supp
     let isNew: Bool
     var body: some View {
-        Form {
+        Form { Group {
             TextField("Název", text: $s.name)
             Section("Kapsle") { HStack { ForEach(C.caps.indices, id: \.self) { i in Button { s.cap = i; Haptic.tick() } label: { Pill(a: C.cap(i).0, b: C.cap(i).1).frame(width: 40, height: 19).padding(.vertical, 12).padding(.horizontal, 4).background(s.cap == i ? .white.opacity(0.2) : .clear, in: RoundedRectangle(cornerRadius: 12)) }.buttonStyle(.plain).accessibilityLabel("Barva \(i + 1)") } } }
             Section("Kdy") {
@@ -122,7 +122,7 @@ struct SuppEdit: View {
                 }
                 Stepper("\(s.times.count)× denně", value: Binding(get: { s.times.count }, set: { s.times = Supp.defaults($0) }), in: 1...8)
             }
-        }
+        }.listRowBackground(C.panel) }
         .scrollContentBackground(.hidden).background(C.back.ignoresSafeArea()).navigationTitle(isNew ? "Nový suplement" : s.name)
         .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Uložit") { s.name = s.name.trimmingCharacters(in: .whitespaces); let c = st.clock; s.times.sort { c.order($0) < c.order($1) }; st.setPrefs { p in if let i = p.supps.firstIndex(where: { $0.id == s.id }) { p.supps[i] = s } else { p.supps.append(s) } }; close() }.disabled(s.name.trimmingCharacters(in: .whitespaces).isEmpty) } }
     }

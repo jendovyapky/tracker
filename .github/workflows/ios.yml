@@ -9,7 +9,7 @@ permissions:
   contents: read
 jobs:
   ipa:
-    runs-on: macos-15-intel
+    runs-on: macos-15
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -46,7 +46,7 @@ jobs:
 
   # souběžně s IPA; pád screenshotů IPA nezdrží
   shots:
-    runs-on: macos-15-intel
+    runs-on: macos-15
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
@@ -60,7 +60,7 @@ jobs:
           cd ios && mkdir -p shots
           UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; c=[x for k,v in sorted(d.items()) if 'iOS' in k for x in v if x['name'].startswith('iPhone') and 'Pro' in x['name'] and 'Max' not in x['name']]; print(c[-1]['udid'] if c else '')")
           test -n "$UDID"
-          xcodebuild -project Trackerrr.xcodeproj -target Trackerrr -configuration Release -sdk iphonesimulator ARCHS=x86_64 ONLY_ACTIVE_ARCH=NO CODE_SIGN_IDENTITY="-" CODE_SIGNING_ALLOWED=YES build > sim.log 2>&1 || { grep -E "error:" sim.log | sort -u | head -20; exit 1; }
+          xcodebuild -project Trackerrr.xcodeproj -target Trackerrr -configuration Release -sdk iphonesimulator ARCHS=$(uname -m) ONLY_ACTIVE_ARCH=NO CODE_SIGN_IDENTITY="-" CODE_SIGNING_ALLOWED=YES build > sim.log 2>&1 || { grep -E "error:" sim.log | sort -u | head -20; exit 1; }
           APP=build/Release-iphonesimulator/Trackerrr.app; BID=eu.jendovyapky.trackerrr
           xcrun simctl boot $UDID || true; xcrun simctl bootstatus $UDID -b
           xcrun simctl status_bar $UDID override --time 9:41 --batteryLevel 100 --cellularBars 4 || true

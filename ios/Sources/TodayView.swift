@@ -52,8 +52,8 @@ struct TodayView: View {
                 Button { settings = true } label: { Image(systemName: "gearshape.fill").font(.system(size: 17)).frame(width: 44, height: 44) }.foregroundStyle(C.linen).accessibilityLabel("Nastavení")
             }
             .padding(.trailing, -10)
-            Text("\(d.ml + pour)").font(F.dot(96)).tracking(-5).lineLimit(1).minimumScaleFactor(0.6).contentTransition(.numericText(value: Double(d.ml + pour))).animation(.spring(duration: 0.5), value: d.ml + pour)
-                .frame(height: 78).foregroundStyle(.white).accessibilityLabel("Vypito \(d.ml) mililitrů")
+            Text(verbatim: "\(d.ml + pour)").font(F.dot(100)).tracking(-3).lineLimit(1).fixedSize().contentTransition(.numericText(value: Double(d.ml + pour))).animation(.spring(duration: 0.5), value: d.ml + pour)
+                .frame(height: 84).foregroundStyle(.white).accessibilityLabel("Vypito \(d.ml) mililitrů")
             Text(pour > 0 ? "pusť a přidáš \(pour) ml" : d.ml >= goal ? "cíl \(goal) ml splněný" : "z \(goal) ml, " + (d.ml >= pace ? "držíš tempo" : "teď ti chybí \(pace - d.ml)")).font(F.ui(17)).foregroundStyle(Color(hex: 0xE2EDF8))
             if let h = st.hint { Text(h).font(F.ui(15, 500)).foregroundStyle(Color(hex: 0xFFB9BE)).padding(.top, 4) }
             if let u = st.undo, pour == 0 {
@@ -113,7 +113,7 @@ struct TodayView: View {
                     .accessibilityLabel("Přidat \(d.name), \(d.ml) mililitrů")
                 }
             }
-        }.scrollClipDisabled().scrollBounceBehavior(.basedOnSize)
+        }.scrollClipDisabled().scrollBounceBehavior(.basedOnSize, axes: .horizontal)
     }
 }
 
@@ -156,8 +156,8 @@ struct Blister: View {
                         Pill(a: c.0, b: c.1).frame(width: 44, height: 20).opacity(skipped ? 0.25 : 1).transition(.asymmetric(insertion: .opacity, removal: .offset(y: 30).combined(with: .scale(scale: 0.5)).combined(with: .opacity)))
                     }
                 }.frame(width: 56, height: 32)
-                Text(s.supp.name).font(F.ui(13, 600)).strikethrough(skipped).lineLimit(1).minimumScaleFactor(0.7).padding(.horizontal, 3)
-                Text(skipped ? "vynecháno" : time).font(F.mono(12.5, due ? 500 : 400)).lineLimit(1).minimumScaleFactor(0.7).foregroundStyle(due ? Color(hex: 0xB80F20) : Color(hex: 0x42566F))
+                Text(s.supp.name).font(F.ui(13, 600)).strikethrough(skipped).lineLimit(1).minimumScaleFactor(0.75).padding(.horizontal, 3).frame(height: 17)
+                Text(skipped ? "vynecháno" : time).font(F.mono(12.5, due ? 500 : 400)).lineLimit(1).minimumScaleFactor(0.7).frame(height: 16).foregroundStyle(due ? Color(hex: 0xB80F20) : Color(hex: 0x42566F))
             }
             .foregroundStyle(C.ink.opacity(taken || skipped ? 0.6 : 1)).frame(maxWidth: .infinity, maxHeight: .infinity).contentShape(Rectangle())
         }
@@ -208,7 +208,7 @@ struct AmountSheet: View {
     var body: some View {
         VStack(spacing: 18) {
             Text(drink.name).font(F.ui(20, 600))
-            Text("\(Int(ml)) ml").font(F.dot(54)).contentTransition(.numericText())
+            Text(verbatim: "\(Int(ml)) ml").font(F.dot(54)).contentTransition(.numericText())
             Slider(value: $ml, in: 50...1500, step: 50).tint(C.sky)
             Button("Přidat") { st.addWater(Int(ml), drink.name, caf: drink.ml > 0 ? drink.caf * Int(ml) / drink.ml : 0); close() }.buttonStyle(Big(color: C.blue))
         }

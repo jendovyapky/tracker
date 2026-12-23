@@ -31,7 +31,7 @@ struct HistoryView: View {
                     .padding(.horizontal, 8).id(k).transition(.offset(y: 40).combined(with: .opacity))
             }.padding(.horizontal, 20).padding(.top, 6).padding(.bottom, 30)
         }
-        .foregroundStyle(C.linen).background(C.back.ignoresSafeArea())
+        .foregroundStyle(C.linen).bottomFade().background(C.back.ignoresSafeArea())
         .sheet(item: $drop) { DropEdit(drop: $0.drop, day: $0.day) }
         .sheet(item: $meal) { MealEdit(meal: $0.meal, day: $0.day) }
         .sheet(item: $share) { ShareSheet(items: $0.items) }
@@ -41,7 +41,7 @@ struct HistoryView: View {
             if !isSkipped(s) { Button("Vynecháno") { st.setSlot(s, day: k, .skipped(0)) } }
             if s.state != .open { Button("Vymazat záznam", role: .destructive) { st.setSlot(s, day: k, .open) } }
         }
-        .onAppear { if Shot.name == "week" { router.week = st.today } }
+        .task { if Shot.name == "week" { try? await Task.sleep(for: .seconds(1)); router.week = st.today } }
     }
     private func isSkipped(_ s: Slot) -> Bool { if case .skipped = s.state { return true }; return false }
 
@@ -111,7 +111,7 @@ struct DropEdit: View {
             ScrollView(.horizontal, showsIndicators: false) { HStack(spacing: 8) { ForEach(st.db.prefs.drinks) { d in
                 Button { type = d.name; ml = Double(d.ml) } label: { Text(d.name).font(F.ui(16, type == d.name ? 600 : 400)).foregroundStyle(type == d.name ? C.ink : C.linen).padding(.horizontal, 16).frame(height: 44).background(type == d.name ? C.linen : .white.opacity(0.09), in: Capsule()) }
             } } }.scrollClipDisabled()
-            HStack { Text("\(Int(ml)) ml").font(F.dot(44)); Spacer(); DatePicker("", selection: $t, displayedComponents: .hourAndMinute).labelsHidden() }
+            HStack { Text(verbatim: "\(Int(ml)) ml").font(F.dot(44)); Spacer(); DatePicker("", selection: $t, displayedComponents: .hourAndMinute).labelsHidden() }
             Slider(value: $ml, in: 50...1500, step: 50).tint(C.sky)
             Button("Uložit") {
                 let def = st.db.prefs.drinks.first { $0.name == type }, caf = def.map { $0.caf * Int(ml) / max(1, $0.ml) } ?? (drop.amount > 0 ? drop.caf * Int(ml) / drop.amount : 0), time = hhmm(st.clock.mins(t))

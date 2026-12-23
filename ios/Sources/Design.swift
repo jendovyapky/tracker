@@ -71,5 +71,15 @@ struct DrinkIcon: View {
     var body: some View { Image(systemName: sf) }
 }
 
+extension View {
+    /// obsah pod dolní lištou se ztmaví do ztracena
+    func bottomFade() -> some View {
+        overlay(alignment: .bottom) {
+            LinearGradient(stops: [.init(color: C.bg.opacity(0), location: 0), .init(color: C.bg.opacity(0.75), location: 0.45), .init(color: C.bg, location: 1)], startPoint: .top, endPoint: .bottom)
+                .frame(height: 150).ignoresSafeArea().allowsHitTesting(false)
+        }
+    }
+}
+
 func plural(_ n: Int, _ one: String, _ few: String, _ many: String) -> String { n == 1 ? one : (2...4).contains(n) ? few : many }
 func dec(_ v: Double, _ p: Int = 1) -> String { String(format: "%.\(p)f", v).replacingOccurrences(of: ".", with: ",") }

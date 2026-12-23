@@ -98,14 +98,14 @@ final class WaterSim {
         for x in stride(from: 0.0, through: W + 6, by: 6) { let p = CGPoint(x: x, y: surf(x)); x == 0 ? line.move(to: p) : line.addLine(to: p) }
         ctx.stroke(line, with: .color(Color(hex: 0xD6ECFF)), lineWidth: 2)
         for ml in stride(from: 500, through: k.goal, by: 500) {
-            ctx.draw(Text("\(ml)").font(F.mono(13)).foregroundColor(.white.opacity(0.62)), at: CGPoint(x: W - 32, y: y(Double(ml)) + 1), anchor: .trailing)
+            ctx.draw(Text(verbatim: "\(ml)").font(F.mono(13)).foregroundColor(.white.opacity(0.62)), at: CGPoint(x: W - 32, y: y(Double(ml)) + 1), anchor: .trailing)
         }
         // kolik bys měl mít teď
         if k.pace > 0, k.pace < k.goal {
             let py = y(Double(k.pace)); var t = Path(); t.move(to: CGPoint(x: W, y: py - 8)); t.addLine(to: CGPoint(x: W, y: py + 8)); t.addLine(to: CGPoint(x: W - 13, y: py)); t.closeSubpath()
             ctx.fill(t, with: .color(C.hot))
         }
-        eyes(&ctx, now, dt, k, cx: W * 0.5, cy: max(Double(k.top) + 58, min(surf(W * 0.5) - 62, floor - 74)))
+        eyes(&ctx, now, dt, k, cx: W * 0.5, cy: max(Double(k.top) + 150, min(surf(W * 0.5) - 62, floor - 74)))
     }
 
     private func eyes(_ ctx: inout GraphicsContext, _ now: Double, _ dt: Double, _ k: Look, cx: Double, cy: Double) {
