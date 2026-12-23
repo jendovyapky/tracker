@@ -1,0 +1,6 @@
+Info.plist
+*.xcodeproj
+build/
+out/
+shots/
+*.log
