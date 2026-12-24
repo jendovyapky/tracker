@@ -128,9 +128,13 @@ struct Vessel: Shape {
         }
         var p = Path()
         if straw {
-            p.addPath(Path(roundedRect: CGRect(x: r.minX + w * 0.58, y: r.minY, width: w * 0.11, height: h * 0.15), cornerRadius: w * 0.05))
-            p.addPath(Path(roundedRect: CGRect(x: r.minX + w * 0.12, y: r.minY + h * 0.17, width: w * 0.76, height: h * 0.13), cornerRadius: w * 0.06))
-            p.addPath(body(0.18, 0.82, 0.35, 1, 0.11, 0.03, 0.11))
+            // brčko, víčko, tělo a ucho
+            p.addPath(Path(roundedRect: CGRect(x: r.minX + w * 0.40, y: r.minY, width: w * 0.10, height: h * 0.21), cornerRadius: w * 0.05))
+            p.addPath(Path(roundedRect: CGRect(x: r.minX + w * 0.02, y: r.minY + h * 0.23, width: w * 0.70, height: h * 0.10), cornerRadius: w * 0.05))
+            p.addPath(body(0.05, 0.69, 0.38, 1, 0.09, 0.02, 0.10))
+            var ear = Path(); ear.move(to: pt(0.74, 0.46)); ear.addLine(to: pt(0.84, 0.46))
+            ear.addQuadCurve(to: pt(0.93, 0.54), control: pt(0.93, 0.46)); ear.addLine(to: pt(0.91, 0.68)); ear.addQuadCurve(to: pt(0.70, 0.80), control: pt(0.90, 0.80))
+            p.addPath(ear.strokedPath(StrokeStyle(lineWidth: w * 0.10, lineCap: .round, lineJoin: .round)))
         } else {
             p.addPath(body(0.08, 0.92, 0.02, 1, 0.12, 0.07, 0.14))
             p.addPath(body(0.20, 0.80, 0.13, 0.42, 0.036, 0.02, 0.02))
