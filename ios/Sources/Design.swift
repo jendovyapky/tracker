@@ -5,7 +5,7 @@ import UIKit
 /* Vzhled: černá, systémové písmo (čísla SF Rounded), jedna akcentní modrá. Barvu navíc smí mít jen věc sama: kapsle, hvězdy, kofein.
    Geist Mono je jen na účtence. */
 enum C {
-    static let card = Color(hex: 0x1C1C1E), card2 = Color(hex: 0x2C2C2E), ink = Color(hex: 0x151515), paper = Color(hex: 0xFBF8F1)
+    static let card = Color(hex: 0x1C1C1E), card2 = Color(hex: 0x2C2C2E), card3 = Color(hex: 0x3A3A3C), ink = Color(hex: 0x151515), paper = Color(hex: 0xFBF8F1)
     static let blue = Color(hex: 0x2F9BFF), deep = Color(hex: 0x0F62E6), caf = Color(hex: 0xC98A56), star = Color(hex: 0xFFC933), now = Color(hex: 0xFF9F0A)
     static let water = LinearGradient(colors: [Color(hex: 0x5CC0FF), Color(hex: 0x1273F2)], startPoint: .top, endPoint: .bottom)
     /// barvy kapslí (levá, pravá půlka)
@@ -69,7 +69,8 @@ extension View {
             self.background(tint.map { AnyShapeStyle($0) } ?? AnyShapeStyle(.ultraThinMaterial), in: Capsule())
         }
     }
-    func card(_ r: CGFloat = 24) -> some View { background(C.card, in: RoundedRectangle(cornerRadius: r, style: .continuous)) }
+    /// karta na obrazovce; v okně, které je samo šedé, o stupeň světlejší
+    func card(_ r: CGFloat = 24, sheet: Bool = false) -> some View { background(sheet ? C.card2 : C.card, in: RoundedRectangle(cornerRadius: r, style: .continuous)) }
 }
 /// tenká čára mezi řádky, odsazená za ikonu jako v iOS
 struct Hair: View { var body: some View { Rectangle().fill(Color.white.opacity(0.1)).frame(height: 0.5).padding(.leading, 68) } }
@@ -94,19 +95,48 @@ struct Badge<V: View>: View {
 
 struct DrinkIcon: View {
     let name: String
+    var size: CGFloat = 18
     static let all = ["glass", "cup", "bottle", "can", "coffee", "drop"]
     static func color(_ name: String, caf: Int) -> Color { caf > 0 || name == "coffee" ? C.caf : C.blue }
     private var sf: String {
         switch name {
-        case "cup": return "takeoutbag.and.cup.and.straw.fill"
         case "bottle": return "waterbottle.fill"
         case "can": return "bolt.fill"
         case "coffee": return "cup.and.saucer.fill"
         case "drop": return "drop.fill"
-        default: return "mug.fill"
+        default: return "drop.fill"
         }
     }
-    var body: some View { Image(systemName: sf) }
+    var body: some View {
+        if name == "glass" || name == "cup" { Vessel(straw: name == "cup").fill(style: FillStyle(eoFill: true)).frame(width: size, height: size * 1.12) }
+        else { Image(systemName: sf).font(.system(size: size, weight: .semibold)) }
+    }
+}
+/// sklenice a termohrnek s brčkem, ve stylu SF Symbols
+struct Vessel: Shape {
+    let straw: Bool
+    func path(in r: CGRect) -> Path {
+        let w = r.width, h = r.height
+        func pt(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: r.minX + x * w, y: r.minY + y * h) }
+        func body(_ x0: CGFloat, _ x1: CGFloat, _ y0: CGFloat, _ y1: CGFloat, _ inset: CGFloat, _ a: CGFloat, _ b: CGFloat) -> Path {
+            var p = Path(); p.move(to: pt(0.5, y0))
+            p.addArc(tangent1End: pt(x1, y0), tangent2End: pt(x1 - inset, y1), radius: a * w)
+            p.addArc(tangent1End: pt(x1 - inset, y1), tangent2End: pt(x0 + inset, y1), radius: b * w)
+            p.addArc(tangent1End: pt(x0 + inset, y1), tangent2End: pt(x0, y0), radius: b * w)
+            p.addArc(tangent1End: pt(x0, y0), tangent2End: pt(x1, y0), radius: a * w)
+            p.closeSubpath(); return p
+        }
+        var p = Path()
+        if straw {
+            p.addPath(Path(roundedRect: CGRect(x: r.minX + w * 0.58, y: r.minY, width: w * 0.11, height: h * 0.15), cornerRadius: w * 0.05))
+            p.addPath(Path(roundedRect: CGRect(x: r.minX + w * 0.12, y: r.minY + h * 0.17, width: w * 0.76, height: h * 0.13), cornerRadius: w * 0.06))
+            p.addPath(body(0.18, 0.82, 0.35, 1, 0.11, 0.03, 0.11))
+        } else {
+            p.addPath(body(0.08, 0.92, 0.02, 1, 0.12, 0.07, 0.14))
+            p.addPath(body(0.20, 0.80, 0.13, 0.42, 0.036, 0.02, 0.02))
+        }
+        return p
+    }
 }
 
 /// kapsle: dvě půlky, lesk, spoj a stín

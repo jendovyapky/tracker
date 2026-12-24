@@ -28,13 +28,13 @@ struct TodayView: View {
                             .accessibilityElement(children: .ignore).accessibilityLabel("\(n) \(plural(n, "den", "dny", "dní")) v řadě")
                     }
                 }
-                ToolbarItem(placement: .topBarTrailing) { Button { settings = true } label: { Image(systemName: "gearshape") }.accessibilityLabel("Nastavení") }
+                ToolbarItem(placement: .topBarTrailing) { Button { settings = true } label: { Image(systemName: "gearshape") }.tint(.white).accessibilityLabel("Nastavení") }
             }
         }
         .sheet(isPresented: $settings) { SettingsView() }
         .entrySheet($entry)
         .task {
-            if Shot.name == "settings" { settings = true }
+            if Shot.name == "settings" { try? await Task.sleep(for: .seconds(1)); settings = true }
             if Shot.name == "amount" { try? await Task.sleep(for: .seconds(1)); entry = newDrop }
         }
     }
@@ -65,7 +65,7 @@ struct TodayView: View {
         ForEach(ds) { d in
             Button { st.drink(d) } label: {
                 VStack(spacing: 3) {
-                    DrinkIcon(name: d.icon).font(.system(size: 21, weight: .semibold)).foregroundStyle(DrinkIcon.color(d.icon, caf: d.caf)).frame(height: 28)
+                    DrinkIcon(name: d.icon, size: 21).foregroundStyle(DrinkIcon.color(d.icon, caf: d.caf)).frame(height: 28)
                     Text(num(d.ml)).font(F.num(19, .semibold))
                     Text(d.name).font(.caption).foregroundStyle(.secondary).lineLimit(1).padding(.horizontal, 4)
                 }.frame(width: w).frame(maxWidth: w == nil ? .infinity : nil).frame(height: 92).card(22)

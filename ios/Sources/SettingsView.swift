@@ -100,7 +100,7 @@ struct DrinkEdit: View {
             TextField("Název", text: $d.name)
             Stepper(String(d.ml) + " ml", value: $d.ml, in: 20...3000, step: d.ml < 200 ? 10 : 50)
             Section { Stepper(d.caf == 0 ? "Bez kofeinu" : "\(d.caf) mg kofeinu", value: $d.caf, in: 0...500, step: 10) } footer: { Text("Najdeš na obalu. Monster má 32 mg na 100 ml, espresso kolem 80 mg.") }
-            Section("Ikonka") { HStack { ForEach(DrinkIcon.all, id: \.self) { i in Button { d.icon = i } label: { DrinkIcon(name: i).font(.system(size: 20)).frame(maxWidth: .infinity).frame(height: 48).foregroundStyle(d.icon == i ? Color.white : Color.secondary).background(d.icon == i ? C.deep : .clear, in: RoundedRectangle(cornerRadius: 12)) }.buttonStyle(.plain).accessibilityLabel(i) } } }
+            Section("Ikonka") { HStack { ForEach(DrinkIcon.all, id: \.self) { i in Button { d.icon = i } label: { DrinkIcon(name: i, size: 20).frame(maxWidth: .infinity).frame(height: 48).foregroundStyle(d.icon == i ? Color.white : Color.secondary).background(d.icon == i ? C.deep : .clear, in: RoundedRectangle(cornerRadius: 12)) }.buttonStyle(.plain).accessibilityLabel(i) } } }
         }
         .navigationTitle(isNew ? "Nový nápoj" : d.name)
         .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Uložit") { d.name = d.name.trimmingCharacters(in: .whitespaces); st.setPrefs { p in if let i = p.drinks.firstIndex(where: { $0.id == d.id }) { p.drinks[i] = d } else { p.drinks.append(d) } }; close() }.disabled(d.name.trimmingCharacters(in: .whitespaces).isEmpty) } }

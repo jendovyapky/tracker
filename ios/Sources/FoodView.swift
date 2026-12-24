@@ -22,11 +22,11 @@ struct FoodView: View {
             }
             .background(Color.black).navigationTitle("Jídlo").searchable(text: $q, prompt: "Jídlo nebo podnik").scrollDismissesKeyboard(.immediately)
         }
-        .overlay(alignment: .bottom) {
+        .overlay(alignment: .bottomTrailing) {
             if q.isEmpty {
                 Button { entry = .meal(Meal(id: 0, category: "", place: "", detail: "", emoji: "", stars: 0, time: st.nowTime), st.today) } label: {
-                    Label("Zapsat jídlo", systemImage: "plus").font(.headline).foregroundStyle(.white).padding(.horizontal, 24).frame(height: 54).glass(tint: C.deep)
-                }.buttonStyle(Press()).padding(.bottom, 14)
+                    Image(systemName: "plus").font(.system(size: 24, weight: .semibold)).foregroundStyle(.white).frame(width: 60, height: 60).glass(tint: C.deep)
+                }.buttonStyle(Press(scale: 0.92)).padding(.trailing, 18).padding(.bottom, 14).accessibilityLabel("Zapsat jídlo")
             }
         }
         .entrySheet($entry)
@@ -128,32 +128,32 @@ struct MealSheet: View {
             ScrollView {
                 VStack(spacing: 14) {
                     photoBox
-                    TextField("Co to bylo?", text: $detail).font(.title2.bold()).focused($focus, equals: 1).submitLabel(.done).padding(.horizontal, 16).frame(height: 60).card(18)
+                    TextField("Co to bylo?", text: $detail).font(.title2.bold()).focused($focus, equals: 1).submitLabel(.done).padding(.horizontal, 16).frame(height: 60).card(18, sheet: true)
                     placeBox
                     rating
                     VStack(spacing: 0) {
                         HStack { Text("Chod"); Spacer(); Picker("", selection: $category) { ForEach(Self.cats, id: \.self) { Text($0).tag($0) } }.labelsHidden().tint(.secondary) }.padding(.leading, 16).padding(.trailing, 4).frame(height: 54)
                         Hair().padding(.leading, -52)
                         HStack { Text("Čas"); Spacer(); DatePicker("", selection: $t, displayedComponents: .hourAndMinute).labelsHidden() }.padding(.horizontal, 16).frame(height: 54)
-                    }.card(18)
+                    }.card(18, sheet: true)
                 }.padding(.horizontal, 16).padding(.vertical, 8)
             }
             .scrollDismissesKeyboard(.interactively)
             .safeAreaInset(edge: .bottom) { Button(meal.id == 0 ? "Zapsat" : "Uložit", action: save).buttonStyle(Big()).disabled(!ready).padding(.horizontal, 20).padding(.vertical, 10) }
             .navigationTitle(meal.id == 0 ? "Nové jídlo" : "Upravit jídlo").navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button { close() } label: { Image(systemName: "xmark") }.accessibilityLabel("Zavřít") }
+                ToolbarItem(placement: .cancellationAction) { Button { close() } label: { Image(systemName: "xmark") }.tint(.white).accessibilityLabel("Zavřít") }
                 if meal.id != 0 {
                     ToolbarItem(placement: .primaryAction) {
                         Menu {
                             Button("Účtenka", systemImage: "scroll") { printed = meal }
                             Button("Smazat jídlo", systemImage: "trash", role: .destructive) { st.removeMeal(meal.id, day: day); close() }
-                        } label: { Image(systemName: "ellipsis") }.accessibilityLabel("Další")
+                        } label: { Image(systemName: "ellipsis") }.tint(.white).accessibilityLabel("Další")
                     }
                 }
             }
         }
-        .environment(\.locale, Paper.cs)
+        .environment(\.locale, Paper.cs).presentationBackground(C.card)
         .photosPicker(isPresented: $library, selection: $pick, matching: .images)
         .onChange(of: pick) { _, p in Task { if let d = try? await p?.loadTransferable(type: Data.self), let i = UIImage(data: d) { photo = i } } }
         .fullScreenCover(isPresented: $camera) { Camera { if let i = $0 { photo = i }; camera = false }.ignoresSafeArea() }
@@ -174,17 +174,17 @@ struct MealSheet: View {
             Color.clear.frame(height: img == nil ? 130 : 230).overlay {
                 if let img { Image(uiImage: img).resizable().scaledToFill() }
                 else { VStack(spacing: 8) { Image(systemName: "camera.fill").font(.system(size: 26)); Text("Přidat fotku").font(.subheadline.weight(.medium)) }.foregroundStyle(C.blue) }
-            }.frame(maxWidth: .infinity).background(C.card).clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous)).contentShape(Rectangle())
+            }.frame(maxWidth: .infinity).background(C.card2).clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous)).contentShape(Rectangle())
         }.accessibilityLabel(img == nil ? "Přidat fotku" : "Změnit fotku")
     }
     private var placeBox: some View {
         let known = st.db.places().sorted { ($0.n, $0.last) > ($1.n, $1.last) }.prefix(8).map(\.name), list = known.isEmpty ? ["Domácí", "Bageterie Boulevard", "McDonald's"] : known
         return VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 12) { Image(systemName: "mappin.and.ellipse").foregroundStyle(.secondary); TextField("Kde?", text: $place).focused($focus, equals: 2).submitLabel(.done) }.padding(.horizontal, 16).frame(height: 54)
+            HStack(spacing: 12) { Image(systemName: "mappin").font(.system(size: 20, weight: .medium)).foregroundStyle(.secondary); TextField("Kde?", text: $place).focused($focus, equals: 2).submitLabel(.done) }.padding(.horizontal, 16).frame(height: 54)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) { ForEach(list, id: \.self) { n in Chip(n, on: place == n) { place = place == n ? "" : n; focus = nil } } }.padding(.horizontal, 14)
             }.padding(.bottom, 14)
-        }.card(18).clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        }.card(18, sheet: true).clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
     }
     private var rating: some View {
         VStack(spacing: 10) {
@@ -200,7 +200,7 @@ struct MealSheet: View {
                 .gesture(DragGesture(minimumDistance: 0).onChanged { rate(Int($0.location.x / g.size.width * 5) + 1) })
             }.frame(height: 48)
             .accessibilityElement().accessibilityLabel("Hodnocení").accessibilityValue(stars == 0 ? "bez známky" : "\(stars) z 5").accessibilityAdjustableAction { rate(stars + ($0 == .increment ? 1 : -1)) }
-        }.padding(.horizontal, 14).padding(.vertical, 16).card(18)
+        }.padding(.horizontal, 14).padding(.vertical, 16).card(18, sheet: true)
     }
     private func rate(_ v: Int) { let n = min(5, max(1, v)); guard n != stars else { return }; focus = nil; withAnimation(.spring(duration: 0.28, bounce: 0.4)) { stars = n }; Haptic.tick() }
     private func save() {

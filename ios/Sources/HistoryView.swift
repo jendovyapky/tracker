@@ -46,7 +46,7 @@ struct HistoryView: View {
                 Spacer()
                 Button { month -= 1; Haptic.tick() } label: { Image(systemName: "chevron.left").frame(width: 44, height: 36) }.accessibilityLabel("Předchozí měsíc")
                 Button { month += 1; Haptic.tick() } label: { Image(systemName: "chevron.right").frame(width: 44, height: 36) }.disabled(month >= 0).accessibilityLabel("Další měsíc")
-            }.font(.system(size: 17, weight: .semibold)).padding(.leading, 4)
+            }.font(.system(size: 17, weight: .semibold)).tint(.white).padding(.leading, 4)
             grid
             Rectangle().fill(.white.opacity(0.1)).frame(height: 0.5)
             stats

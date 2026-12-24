@@ -90,7 +90,7 @@ struct TimeSheet: View {
             DatePicker("", selection: $t, displayedComponents: .hourAndMinute).datePickerStyle(.wheel).labelsHidden()
             Button("Uložit") { st.setSlot(slot, day: day, .taken(0), at: st.clock.date(day, st.clock.mins(t))); close() }.buttonStyle(Big())
         }
-        .padding(24).presentationDetents([.height(400)]).presentationDragIndicator(.visible)
+        .padding(24).presentationDetents([.height(400)]).presentationBackground(C.card).presentationDragIndicator(.visible)
         .environment(\.locale, Paper.cs).onAppear { t = st.clock.date(day, toMins(slot.time) ?? 720) }
     }
 }
@@ -119,7 +119,7 @@ struct CaffeineCard: View {
                     PointMark(x: .value("Čas", now), y: .value("mg", st.db.caffeine(at: now, clock: c))).foregroundStyle(.white).symbolSize(70)
                 }
                 .chartYAxis(.hidden)
-                .chartXAxis { AxisMarks(values: .stride(by: .hour, count: 4)) { AxisValueLabel(format: .dateTime.hour(.twoDigits(amPM: .omitted)).minute()).foregroundStyle(.secondary) } }
+                .chartXAxis { AxisMarks(values: .stride(by: .hour, count: 4)) { v in AxisValueLabel { if let t = v.as(Date.self) { Text(hhmm(c.mins(t))).font(.caption).foregroundStyle(Color.secondary) } } } }
                 .frame(height: 96)
             }.padding(16).card()
         }.environment(\.locale, Paper.cs)
@@ -236,18 +236,18 @@ struct WaterSheet: View {
                 HStack {
                     Text("Čas"); Spacer()
                     DatePicker("", selection: Binding(get: { t }, set: { t = $0; touched = true }), displayedComponents: .hourAndMinute).labelsHidden()
-                }.padding(.horizontal, 16).frame(height: 56).card(18)
+                }.padding(.horizontal, 16).frame(height: 56).card(18, sheet: true)
                 Spacer(minLength: 0)
                 Button(drop.id == 0 ? "Přidat" : "Uložit", action: save).buttonStyle(Big())
             }
             .padding(.horizontal, 20).padding(.bottom, 12)
             .navigationTitle(drop.id == 0 ? "Přidat pití" : "Upravit pití").navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button { close() } label: { Image(systemName: "xmark") }.accessibilityLabel("Zavřít") }
+                ToolbarItem(placement: .cancellationAction) { Button { close() } label: { Image(systemName: "xmark") }.tint(.white).accessibilityLabel("Zavřít") }
                 if drop.id != 0 { ToolbarItem(placement: .destructiveAction) { Button(role: .destructive) { st.removeWater(drop.id, day: day); close() } label: { Image(systemName: "trash") }.accessibilityLabel("Smazat") } }
             }
         }
-        .environment(\.locale, Paper.cs).presentationDragIndicator(.visible).presentationDetents([.height(640), .large])
+        .environment(\.locale, Paper.cs).presentationDragIndicator(.visible).presentationDetents([.height(640), .large]).presentationBackground(C.card)
         .onAppear { type = drop.type; ml = drop.amount; top = max(1000, (drop.amount + 499) / 500 * 500); t = st.clock.date(day, toMins(drop.time) ?? 720) }
     }
     private func save() {
@@ -258,7 +258,7 @@ struct WaterSheet: View {
     }
     private func set(_ v: Int) { let n = min(max(50, v), 3000); if n != ml { ml = n; Haptic.tick() } }
     private func step(_ i: String, _ d: Int) -> some View {
-        Button { set(ml + d); if ml > top { top = (ml + 499) / 500 * 500 } } label: { Image(systemName: i).font(.system(size: 20, weight: .semibold)).frame(width: 52, height: 52).background(C.card2, in: Circle()) }
+        Button { set(ml + d); if ml > top { top = (ml + 499) / 500 * 500 } } label: { Image(systemName: i).font(.system(size: 20, weight: .semibold)).frame(width: 52, height: 52).background(C.card3, in: Circle()) }
             .buttonStyle(Press(scale: 0.9)).foregroundStyle(.white).accessibilityLabel(d > 0 ? "Přidat 50 mililitrů" : "Ubrat 50 mililitrů")
     }
     private var glass: some View {
@@ -290,6 +290,6 @@ struct Chip: View {
     let title: String, on: Bool, act: () -> Void
     init(_ t: String, on: Bool, _ a: @escaping () -> Void) { title = t; self.on = on; act = a }
     var body: some View {
-        Button { act(); Haptic.tick() } label: { Text(title).font(.body.weight(on ? .semibold : .regular)).foregroundStyle(on ? Color.black : .white).lineLimit(1).padding(.horizontal, 16).frame(height: 42).background(on ? Color.white : C.card2, in: Capsule()) }.buttonStyle(Press())
+        Button { act(); Haptic.tick() } label: { Text(title).font(.body.weight(on ? .semibold : .regular)).foregroundStyle(on ? Color.black : .white).lineLimit(1).padding(.horizontal, 16).frame(height: 42).background(on ? Color.white : C.card3, in: Capsule()) }.buttonStyle(Press())
     }
 }

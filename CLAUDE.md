@@ -33,8 +33,11 @@
 - Nic se nesmí překrývat – testovat šířky 320 / 375 / 430 px. Zablokované přibližování stránky.
 
 ## iOS appka (větev `ios`, složka `ios/`) – od 12/2026
-- Nativně SwiftUI bez webu, iOS 17+, bundle `eu.jendovyapky.trackerrr`. Web (2.8) se nemění. Vzhled „Hladina“ je zatím návrh → logika je oddělená od obrazovek.
-- `Core.swift` = data, slučování, den, dávky, tempo, kofein, plán připomínek (jen Foundation, testy `ios/Tests/main.swift`). `Store.swift` = uložení, cloud, fotky. `Water.swift` = voda, náklon, oči. `Receipt.swift` = účtenky.
+- Nativně SwiftUI bez webu, iOS 17+, bundle `eu.jendovyapky.trackerrr`. Web (2.8) se nemění. Logika je oddělená od obrazovek.
+- **Vzhled od 0.2** (první verze Honzovi přišla jako „cheap domácí projekt“, měřítko jsou appky od Applu a špička App Storu): černá, systémové písmo (čísla SF Rounded), nativní prvky, jedna akcentní modrá, na obrazovce jeden hrdina. Barvu navíc má jen věc sama (kapsle, hvězdy, kofein). Doto, tečkové oči a foliové platíčko se nevracejí. Geist Mono jen na účtence.
+  Vzory: github.com/21ar/open-ui (jen reference, bez licence → nic nekopírovat): Waterllama 0177/0178, Bevel 0014, Harvee 1668, Gentler Streak 0079, Run Receipt 1968.
+- `Drop.metal` + `Water.swift` = skleněná kapka (shader + fyzika, náklon, nálady), ladí se v `navrhy-ios/kapka.html` (WebGL, `#icon` = ikona appky). `Parts.swift` = karty společné pro Dnes a Historii (suplementy, kofein, zápis dne, sklenice na pití).
+- `Core.swift` = data, slučování, den, dávky, tempo, kofein, plán připomínek (jen Foundation, testy `ios/Tests/main.swift`). `Store.swift` = uložení, cloud, fotky. `Receipt.swift` = účtenky a tiskárna.
 - Den začíná v `prefs.dayStart` (4:00). Dávka je vázaná na místo v plánu (`doses[{id,s,slot,skip}]`), do `vitamins` se zapisuje i pro web. `snap` = cíl a plán toho dne, ať změna nastavení nepřepíše historii.
   Pozor: cloud vrací jen `water/waterLogs/food/vitamins`, takže `doses` a `snap` jsou jen v telefonu a v exportu.
 - Vrácený smazaný záznam dostane **nové id** (staré má v cloudu náhrobek). Odesílají se jen změněné dny.

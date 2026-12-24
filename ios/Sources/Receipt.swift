@@ -152,21 +152,22 @@ struct PrintView: View {
             }
             .safeAreaInset(edge: .bottom) {
                 HStack(spacing: 10) {
-                    Button { if let i = Paper.image(lines) { share = Shared(items: [i]) } } label: { Label("Sdílet", systemImage: "square.and.arrow.up") }.buttonStyle(Big(color: C.card2))
+                    Button { if let i = Paper.image(lines) { share = Shared(items: [i]) } } label: { Label("Sdílet", systemImage: "square.and.arrow.up") }.buttonStyle(Big(color: C.card3))
                     if done != nil { Button("Hotovo", action: leave).buttonStyle(Big()) }
                 }.padding(.horizontal, 20).padding(.vertical, 10)
             }
             .navigationTitle(paged ? "Týden" : "Účtenka").navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(action: leave) { Image(systemName: "xmark") }.accessibilityLabel("Zavřít") }
+                ToolbarItem(placement: .cancellationAction) { Button(action: leave) { Image(systemName: "xmark") }.tint(.white).accessibilityLabel("Zavřít") }
                 if paged {
                     ToolbarItemGroup(placement: .primaryAction) {
-                        Button { back?() } label: { Image(systemName: "chevron.left") }.accessibilityLabel("Předchozí týden")
-                        Button { next?() } label: { Image(systemName: "chevron.right") }.disabled(next == nil).accessibilityLabel("Další týden")
+                        Button { back?() } label: { Image(systemName: "chevron.left") }.tint(.white).accessibilityLabel("Předchozí týden")
+                        Button { next?() } label: { Image(systemName: "chevron.right") }.tint(.white).disabled(next == nil).accessibilityLabel("Další týden")
                     }
                 }
             }
         }
+        .presentationBackground(C.card)
         .sheet(item: $share) { ShareSheet(items: $0.items) }
         .task { await feed() }
     }

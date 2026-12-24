@@ -36,8 +36,8 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
                 if intro { Intro { withAnimation(.easeOut(duration: 0.35)) { intro = false } }.transition(.opacity).zIndex(5) }
             }
             .environmentObject(store).environmentObject(router).preferredColorScheme(.dark)
-            .onReceive(timer) { store.now = $0 }
-            .onChange(of: phase) { _, p in if p == .active { store.now = Date(); store.reschedule(); Task { await store.refresh() } } }
+            .onReceive(timer) { if Shot.name == nil { store.now = $0 } }
+            .onChange(of: phase) { _, p in if p == .active, Shot.name == nil { store.now = Date(); store.reschedule(); Task { await store.refresh() } } }
             .onAppear { Shot.run(); if Shot.name == nil { Task { await store.refresh() } } }
         }
     }
@@ -46,13 +46,12 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
 /// vrácení poslední změny, plave nad lištou
 struct Toast: View {
     @EnvironmentObject private var st: Store
-    @EnvironmentObject private var router: Router
     var body: some View {
         VStack {
             Spacer()
             if let u = st.undo {
                 Button { withAnimation(.spring(duration: 0.4)) { st.runUndo() } } label: { Label(u.label, systemImage: "arrow.uturn.backward").font(.subheadline.weight(.semibold)).foregroundStyle(.white).padding(.horizontal, 20).frame(height: 46).glass() }
-                    .buttonStyle(Press()).padding(.bottom, router.tab == .food ? 134 : 66).transition(.offset(y: 24).combined(with: .opacity))
+                    .buttonStyle(Press()).padding(.bottom, 66).transition(.offset(y: 24).combined(with: .opacity))
             }
         }.animation(.spring(duration: 0.4, bounce: 0.15), value: st.undo)
     }

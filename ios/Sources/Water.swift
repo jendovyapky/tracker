@@ -65,7 +65,7 @@ final class WaterSim {
         hopV += (-hop * 520 - hopV * 14) * dt; hop += hopV * dt
         let t = now - blinkAt
         let blink = t < (twice ? 0.36 : 0.17) ? abs(cos(t.truncatingRemainder(dividingBy: 0.17) / 0.17 * .pi)) : 1
-        let lid = max(0.06, blink * (1 + wide * 0.2) * (1 - sleepy * 0.55))
+        let lid = max(0.06, blink * (1 + wide * 0.2) * (1 - sleepy * (1 - sad) * 0.55))
         let waves = h.map { Float(max(-0.22, min(0.22, $0))) }
         return Frame(t: Float(now), level: Float(level), tilt: Float(slope), x: Float(lx), y: Float(ly), lid: Float(lid), joy: Float(joy), sad: Float(sad), h: waves, hop: UIAccessibility.isReduceMotionEnabled ? 0 : hop)
     }

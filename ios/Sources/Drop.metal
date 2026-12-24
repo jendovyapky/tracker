@@ -38,7 +38,7 @@ static float eyeD(float2 p, float2 c, float w, float h) {
     float2 fl = (p - float2(0.0, -1.10)) / float2(0.95, 0.06);
     col += float3(0.10, 0.45, 1.0) * exp(-dot(fl, fl) * 1.6) * 0.34 * (0.2 + 0.8 * L) * (1.0 - inside);
     float2 uv = pos / S;
-    col *= smoothstep(0.0, 0.12, uv.x) * smoothstep(1.0, 0.88, uv.x) * smoothstep(0.0, 0.08, uv.y) * smoothstep(1.0, 0.975, uv.y);
+    col *= smoothstep(0.0, 0.22, uv.x) * smoothstep(1.0, 0.78, uv.x) * smoothstep(0.0, 0.16, uv.y) * smoothstep(1.0, 0.975, uv.y);
 
     if (d < aa) {
         float t = clamp(-d / 0.55, 0.0, 1.0), nz = sqrt(1.0 - (1.0 - t) * (1.0 - t));
