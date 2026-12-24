@@ -17,6 +17,7 @@ jobs:
         run: |
           sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | grep -v -i beta | sort -V | tail -1)"
           xcodebuild -version
+          xcodebuild -downloadComponent MetalToolchain || true # Drop.metal, v Xcode 26 se stahuje zvlášť
       - name: Testy jádra
         run: |
           swiftc -O ios/Sources/Core.swift ios/Tests/main.swift -o /tmp/t > /tmp/t.log 2>&1 || { grep "error:" /tmp/t.log | sort -u | head -20 | while read -r l; do echo "::error::$l"; done; cat /tmp/t.log; exit 1; }
@@ -49,7 +50,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        set: ['today food places week', 'settings history nine tilt full']
+        set: ['today food meal printed', 'places history days week', 'amount log full tilt settings']
     runs-on: macos-15-intel # arm64 stroje mívají frontu přes 15 min a běh spadne
     timeout-minutes: 35
     steps:
@@ -62,6 +63,7 @@ jobs:
         timeout-minutes: 25
         run: |
           cd ios && mkdir -p shots
+          xcodebuild -downloadComponent MetalToolchain || true
           UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; c=[x for k,v in sorted(d.items()) if 'iOS' in k for x in v if x['name'].startswith('iPhone') and 'Pro' in x['name'] and 'Max' not in x['name']]; print(c[-1]['udid'] if c else '')")
           test -n "$UDID"
           xcodebuild -project Trackerrr.xcodeproj -target Trackerrr -configuration Release -sdk iphonesimulator ARCHS=$(uname -m) ONLY_ACTIVE_ARCH=NO CODE_SIGN_IDENTITY="-" CODE_SIGNING_ALLOWED=YES build > sim.log 2>&1 || { grep -E "error:" sim.log | sort -u | head -20; exit 1; }

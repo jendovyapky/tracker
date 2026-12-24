@@ -252,12 +252,19 @@ enum Keychain {
 enum Photos {
     static let dir: URL = { let d = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("Fotky"); try? FileManager.default.createDirectory(at: d, withIntermediateDirectories: true); return d }()
     private static let cache = NSCache<NSString, UIImage>()
+    /// barevný náhled do seznamů
+    static func thumb(_ id: MS) -> UIImage? {
+        let k = "t\(id)" as NSString
+        if let c = cache.object(forKey: k) { return c }
+        guard id != 0, let i = UIImage(contentsOfFile: url(id).path), let t = i.preparingThumbnail(of: CGSize(width: 1000, height: 1000 * i.size.height / max(1, i.size.width))) else { return nil }
+        cache.setObject(t, forKey: k); return t
+    }
     static func url(_ id: MS) -> URL { dir.appendingPathComponent("\(id).jpg") }
     static func save(_ i: UIImage, _ id: MS) {
         let k = min(1, 1400 / max(i.size.width, i.size.height)), s = CGSize(width: i.size.width * k, height: i.size.height * k)
         let f = UIGraphicsImageRendererFormat(); f.scale = 1
         let small = UIGraphicsImageRenderer(size: s, format: f).image { _ in i.draw(in: CGRect(origin: .zero, size: s)) }
-        try? small.jpegData(compressionQuality: 0.85)?.write(to: url(id)); cache.removeObject(forKey: "\(id)" as NSString)
+        try? small.jpegData(compressionQuality: 0.85)?.write(to: url(id)); cache.removeObject(forKey: "\(id)" as NSString); cache.removeObject(forKey: "t\(id)" as NSString)
     }
     static func move(_ a: MS, _ b: MS) { try? FileManager.default.moveItem(at: url(a), to: url(b)) }
     /// fotka jako z termotiskárny účtenek (černobílé tečky)

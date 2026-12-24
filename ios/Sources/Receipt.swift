@@ -1,12 +1,11 @@
 import SwiftUI
 import UIKit
 
-/* Účtenka: papír s utrženým koncem, řádky se dají ťuknout (oprava) a celá se dá sdílet jako obrázek. */
+/* Účtenka: papír s utrženým koncem, vyjede z tiskárny a dá se sdílet jako obrázek. */
 struct Line: Identifiable {
     enum Kind { case logo, rule, pair(String, String, Bool), sub(String, String), image(UIImage), title(String), gap }
     let id: String, kind: Kind
-    var tap: (() -> Void)?
-    init(_ id: String, _ kind: Kind, tap: (() -> Void)? = nil) { self.id = id; self.kind = kind; self.tap = tap }
+    init(_ id: String, _ kind: Kind) { self.id = id; self.kind = kind }
 }
 
 struct Torn: Shape {
@@ -23,11 +22,9 @@ struct Receipt: View {
     let lines: [Line]
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
-            ForEach(lines) { l in
-                if let t = l.tap { Button(action: t) { row(l.kind).contentShape(Rectangle()) }.buttonStyle(.plain).accessibilityHint("Upravit") } else { row(l.kind) }
-            }
+            ForEach(lines) { row($0.kind) }
         }
-        .foregroundStyle(Color(hex: 0x151515))
+        .foregroundStyle(C.ink)
         .padding(.horizontal, 20).padding(.top, 20).padding(.bottom, 30)
         .background(C.paper).clipShape(Torn())
     }
@@ -52,34 +49,46 @@ enum Paper {
     static func date(_ k: String, _ f: String) -> String { let d = DateFormatter(); d.locale = cs; d.dateFormat = f; return d.string(from: DayClock(start: 0).noon(k)) }
     static func rate(_ s: Int) -> String { s > 0 ? "\(s)/5" : "bez známky" }
 
-    @MainActor static func meals(_ st: Store, _ k: String, short: Bool = false, tap: ((Meal) -> Void)? = nil) -> [Line] {
+    @MainActor static func meals(_ st: Store, _ k: String) -> [Line] {
         st.db.day(k).food.sorted { st.clock.order($0.time) < st.clock.order($1.time) }.flatMap { m -> [Line] in
             var o: [Line] = []
-            if short { return [Line("m\(m.id)", .pair(m.title, rate(m.stars), false))] }
-            let t = tap.map { f in { f(m) } }
-            if let i = Photos.thermal(m.id) { o.append(Line("i\(m.id)", .image(i), tap: t)) }
-            o.append(Line("m\(m.id)", .pair(m.title, rate(m.stars), true), tap: t))
-            o.append(Line("p\(m.id)", .sub(m.detail.isEmpty ? m.category : (m.place.isEmpty ? m.category : m.place), m.time), tap: t))
+            if let i = Photos.thermal(m.id) { o.append(Line("i\(m.id)", .image(i))) }
+            o.append(Line("m\(m.id)", .pair(m.title, rate(m.stars), true)))
+            o.append(Line("p\(m.id)", .sub(m.detail.isEmpty ? m.category : (m.place.isEmpty ? m.category : m.place), m.time)))
             return o
         }
     }
 
+    /// účtenka jednoho jídla
+    @MainActor static func one(_ st: Store, _ m: Meal, day: String) -> [Line] {
+        var o = [Line("logo", .logo), Line("d", .pair(date(day, "d. M. yyyy"), m.time, false)), Line("r1", .rule)]
+        if let i = Photos.thermal(m.id) { o.append(Line("i", .image(i))) }
+        o.append(Line("t", .pair(m.title, rate(m.stars), true)))
+        o.append(Line("p", m.detail.isEmpty || m.place.isEmpty ? .sub(m.category, "") : .sub(m.place, m.category)))
+        o.append(Line("r2", .rule))
+        if let p = st.db.places().first(where: { $0.name.lowercased() == m.place.lowercased() }), let a = p.avg {
+            o.append(Line("n", .sub("Návštěv celkem", "\(p.n)"))); o.append(Line("a", .sub("Průměr podniku", "\(dec(a))/5")))
+        }
+        if m.stars > 0 { o.append(Line("g", .gap)); o.append(Line("w", .title(MealSheet.words[m.stars - 1]))) }
+        return o
+    }
+
     /// účtenka dne
-    @MainActor static func day(_ st: Store, _ k: String, logo: Bool, drop: ((Drop) -> Void)? = nil, meal: ((Meal) -> Void)? = nil, slot: ((Slot) -> Void)? = nil) -> [Line] {
+    @MainActor static func day(_ st: Store, _ k: String, logo: Bool) -> [Line] {
         let d = st.db.day(k), goal = st.db.goal(k), c = st.clock
         var o: [Line] = logo ? [Line("logo", .logo)] : []
         o.append(Line("d", .pair(date(k, "EEEE d. MMMM"), "", true))); o.append(Line("r1", .rule))
-        for w in d.water.sorted(by: { c.order($0.time) < c.order($1.time) }) { o.append(Line("w\(w.id)", .pair("\(w.type), \(w.amount)", w.time, false), tap: drop.map { f in { f(w) } })) }
+        for w in d.water.sorted(by: { c.order($0.time) < c.order($1.time) }) { o.append(Line("w\(w.id)", .pair("\(w.type), \(w.amount)", w.time, false))) }
         o.append(Line("ws", .pair("Pití", "\(d.ml) z \(goal)", true)))
         if d.caf > 0 { o.append(Line("cf", .sub("Kofein", "\(d.caf) mg"))) }
-        if !d.food.isEmpty { o.append(Line("r2", .rule)); o += meals(st, k, tap: meal) }
+        if !d.food.isEmpty { o.append(Line("r2", .rule)); o += meals(st, k) }
         let sl = st.slots(k)
         if !sl.isEmpty {
             o.append(Line("r3", .rule))
             for s in sl {
                 let v: String
                 switch s.state { case .taken(let t): v = hhmm(c.mins(Date(timeIntervalSince1970: Double(t) / 1000))); case .skipped: v = "vynecháno"; case .open: v = k == st.today && !st.isDue(s) ? "v \(s.time)" : "chybí" }
-                o.append(Line("s\(s.id)", .pair(s.supp.name, v, false), tap: slot.map { f in { f(s) } }))
+                o.append(Line("s\(s.id)", .pair(s.supp.name, v, false)))
             }
         }
         if d.isEmpty { o.append(Line("e", .sub("Nic zapsáno", ""))) }
@@ -116,8 +125,63 @@ enum Paper {
     }
 
     @MainActor static func image(_ lines: [Line]) -> UIImage? {
-        let r = ImageRenderer(content: Receipt(lines: lines).frame(width: 340).padding(28).background(C.bg2)); r.scale = 3
+        let r = ImageRenderer(content: Receipt(lines: lines).frame(width: 340).padding(28).background(Color(hex: 0x101113))); r.scale = 3
         return r.uiImage
+    }
+}
+
+/// účtenka vyjede z tiskárny po krocích
+struct PrintView: View {
+    @Environment(\.dismiss) private var close
+    let lines: [Line]
+    var back: (() -> Void)?, next: (() -> Void)?, paged: Bool, done: (() -> Void)?
+    init(lines: [Line], back: (() -> Void)? = nil, next: (() -> Void)? = nil, paged: Bool = false, done: (() -> Void)? = nil) { self.lines = lines; self.back = back; self.next = next; self.paged = paged; self.done = done }
+    @State private var out: CGFloat = 0
+    @State private var h: CGFloat = 600
+    @State private var share: Shared?
+    private static let rim = LinearGradient(colors: [.white.opacity(0.05), .white.opacity(0.28)], startPoint: .top, endPoint: .bottom)
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                ZStack(alignment: .top) {
+                    Capsule().fill(Color(hex: 0x050505)).frame(height: 14).overlay(Capsule().stroke(Self.rim, lineWidth: 1)).padding(.horizontal, 6)
+                    Receipt(lines: lines)
+                        .background(GeometryReader { g in Color.clear.onAppear { h = g.size.height } })
+                        .offset(y: (out - 1) * h).clipped().padding(.horizontal, 22).padding(.top, 7)
+                }.padding(.horizontal, 20).padding(.vertical, 12)
+            }
+            .safeAreaInset(edge: .bottom) {
+                HStack(spacing: 10) {
+                    Button { if let i = Paper.image(lines) { share = Shared(items: [i]) } } label: { Label("Sdílet", systemImage: "square.and.arrow.up") }.buttonStyle(Big(color: C.card2))
+                    if done != nil { Button("Hotovo", action: leave).buttonStyle(Big()) }
+                }.padding(.horizontal, 20).padding(.vertical, 10)
+            }
+            .navigationTitle(paged ? "Týden" : "Účtenka").navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(action: leave) { Image(systemName: "xmark") }.accessibilityLabel("Zavřít") }
+                if paged {
+                    ToolbarItemGroup(placement: .primaryAction) {
+                        Button { back?() } label: { Image(systemName: "chevron.left") }.accessibilityLabel("Předchozí týden")
+                        Button { next?() } label: { Image(systemName: "chevron.right") }.disabled(next == nil).accessibilityLabel("Další týden")
+                    }
+                }
+            }
+        }
+        .sheet(item: $share) { ShareSheet(items: $0.items) }
+        .task { await feed() }
+    }
+    private func leave() { if let done { done() } else { close() } }
+    private func feed() async {
+        guard out == 0 else { return }
+        guard Shot.name == nil, !UIAccessibility.isReduceMotionEnabled else { out = 1; return }
+        try? await Task.sleep(for: .milliseconds(260))
+        let n = Int(max(12, min(26, h / 24)))
+        for i in 1...n {
+            withAnimation(.linear(duration: 0.04)) { out = CGFloat(i) / CGFloat(n) }
+            if i % 2 == 0 { Haptic.tick() }
+            try? await Task.sleep(for: .milliseconds(46))
+        }
+        out = 1; Haptic.ok()
     }
 }
 
